@@ -9,8 +9,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Weekly rebuild on Sundays at 3:00 UTC
-    - cron: '0 3 * * 0'
+    # Daily rebuild at 3:00 UTC to track the latest Anki release
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       anki_version:
@@ -19,7 +19,7 @@ on:
         default: 'latest'
 
 env:
-  ANKI_VERSION: ${{ github.event.inputs.anki_version || 'latest' }}
+  ANKI_VERSION_INPUT: ${{ github.event.inputs.anki_version || 'latest' }}
 
 jobs:
   build:
@@ -31,6 +31,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve Anki version (latest -> concrete tag)
+        id: resolve
+        run: |
+          INPUT="${{ env.ANKI_VERSION_INPUT }}"
+          if [ -z "$INPUT" ] || [ "$INPUT" = "latest" ]; then
+            TAG=$(curl -fsSL https://api.github.com/repos/JSchoreels/anki/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+            echo "Resolved latest Anki tag: $TAG"
+          else
+            TAG="$INPUT"
+          fi
+          # Docker tags cannot contain '+'; sanitize for image tagging only
+          DOCKER_TAG="${TAG//+/-}"
+          echo "anki_version=$TAG" >> "$GITHUB_OUTPUT"
+          echo "docker_tag=$DOCKER_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -54,7 +69,7 @@ jobs:
             ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ env.ANKI_VERSION }}
+            type=raw,value=${{ steps.resolve.outputs.docker_tag }},enable={{is_default_branch}}
             type=sha,prefix=
             type=ref,event=branch
             type=ref,event=pr
@@ -68,8 +83,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            ANKI_VERSION=${{ env.ANKI_VERSION }}
+            ANKI_VERSION=${{ steps.resolve.outputs.anki_version }}
             BUILD_DATE=${{ github.event.head_commit.timestamp }}
-            VERSION=${{ env.ANKI_VERSION }}
+            VERSION=${{ steps.resolve.outputs.anki_version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
