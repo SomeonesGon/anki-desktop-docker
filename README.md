@@ -230,6 +230,23 @@ Common fixes:
 - Click the gear icon in KasmVNC toolbar to adjust quality settings
 - Reduce video quality for slower networks
 
+### A new image does not update the built-in add-ons
+
+The startup script is copied from the image to `/config/.config/openbox/autostart` one time only, when the file does not exist. `/config` is persistent, so your container keeps running the old copy of the script. New logic in a newer image, such as the add-on code refresh, then never runs.
+
+To load the script from the current image and apply the add-on update:
+
+```bash
+docker exec anki-desktop cp /defaults/autostart /config/.config/openbox/autostart
+docker compose restart anki-desktop
+```
+
+Check the log after the restart:
+
+```bash
+docker logs anki-desktop 2>&1 | grep -i "yomichan"
+```
+
 ### AnkiConnect
 
 AnkiConnect is **auto-installed and pre-configured**. Port 8765 is already exposed. No manual steps required.
@@ -273,7 +290,14 @@ environment:
 
 [Local Audio Server for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) is **auto-installed** and configured to bind to `0.0.0.0:5050` so it works with Docker port mapping (`-p 5050:5050`). Returned audio URLs follow the host the client used, so `http://127.0.0.1:5050/...` is used in a local browser and the container's address is used for remote/tailnet access.
 
-When upgrading from an older image, the add-on is added into your existing `/config` volume on startup without modifying your profiles, decks, or other add-ons. Any custom keys in `config.json` (such as `sources`) are preserved while `port` stays synced to `LOCALAUDIO_PORT`.
+The add-on is added into your existing `/config` volume on startup without modifying your profiles, decks, or other add-ons. On every start the entrypoint compares the add-on code with the copy in the image. If they differ, it copies the new code. It keeps `user_files` and `config.json`, so your audio collections and custom keys (such as `sources`) stay, while `port` stays synced to `LOCALAUDIO_PORT`. If the code is the same, it writes nothing and logs `Local Audio for Yomichan is up to date.`
+
+```
+[INFO] Local Audio for Yomichan is up to date.
+[INFO] Local Audio for Yomichan configured on 0.0.0.0:5050
+```
+
+AnkiConnect and Anki Beacon are different: the entrypoint installs them only when their add-on folder is missing. A newer image does not replace their code.
 
 #### Setup
 
