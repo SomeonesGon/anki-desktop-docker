@@ -36,6 +36,7 @@ This fork is based on [chrislongros/anki-desktop-docker](https://github.com/chri
 | Local audio addon | Not included | [Local Audio for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) (addon `local-audio-yomichan`), a fork of `yomidevs/local-audio-yomichan` with remote access support. The image pulls the fork's `master` branch. |
 | Audio playback | Anki audio goes to no sound device | `mpv` is installed and PulseAudio is routed with `PULSE_RUNTIME_PATH=/defaults` and `PULSE_SERVER=unix:/defaults/native`, so Anki and mpv playback reaches the browser. |
 | Bundle unpacking | Not needed | `zstd` and `unzstd` unpack the Anki `.tar.zst` release. |
+| Browser audio | `kclient` audio starts only after you click the speaker icon | `kclient` is patched with `public/js/audio-autostart.js`. The audio stream starts on the first click, tap or key press. The speaker icon still mutes and unmutes. |
 
 Behavior that this fork adds:
 
@@ -43,6 +44,7 @@ Behavior that this fork adds:
 - Anki Beacon writes a config file when `ANKIBEACON_URL` is set.
 - The Local Audio server binds to `0.0.0.0` and builds audio URLs from the request `Host` header.
 - On every start, the Local Audio addon code is refreshed from the image when it differs, and `user_files` and `config.json` are kept.
+- The KasmVNC browser client turns its audio stream on by itself, so you hear card audio without extra setup.
 
 ## Comparison with Other Projects
 
@@ -266,6 +268,21 @@ Check the log after the restart:
 ```bash
 docker logs anki-desktop 2>&1 | grep -i "yomichan"
 ```
+
+### No sound in the browser
+
+The browser client starts audio on your first click, tap or key press on the page. If you still hear nothing:
+
+- Click once anywhere on the page. Then start the audio again.
+- Check that the browser tab is not muted, and that the site is allowed to play sound.
+- Check the volume in the KasmVNC control bar.
+- Test PulseAudio in the container:
+  ```bash
+  docker exec anki-desktop bash -lc 'pactl -s unix:/defaults/native list short sinks'
+  ```
+  You must see the `auto_null` sink. The browser client records audio from `auto_null.monitor`.
+
+A container made from an older image keeps the old client files. Rebuild the image or pull the new one to get the audio change.
 
 ### AnkiConnect
 

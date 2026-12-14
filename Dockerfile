@@ -120,6 +120,12 @@ RUN \
 # Copy application config
 COPY root/ /
 
+# Turn on the kclient audio stream by default. The script starts the stream on the
+# first user gesture, because browsers block audio until the page gets input.
+RUN sed -i 's#<script src="public/js/kclient.js"></script>#<script src="public/js/kclient.js"></script><script src="public/js/audio-autostart.js"></script>#' \
+        /kclient/public/index.html && \
+    grep -q 'audio-autostart.js' /kclient/public/index.html
+
 # Expose ports: KasmVNC (3000/3001) + AnkiConnect (8765) + Anki Beacon (7275) + Local Audio (5050)
 EXPOSE 3000 3001 8765 7275 5050
 
