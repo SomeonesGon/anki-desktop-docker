@@ -9,6 +9,10 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Berlin
+      # Optional: Password for the web UI on ports 3000/3001.
+      # Leave this out to run without a password.
+      # - CUSTOM_USER=admin
+      # - PASSWORD=change-me
       # Optional: Custom sync server
       # - ANKI_SYNC_SERVER=http://your-sync-server:8080
       # Optional: Disable AnkiConnect auto-install (default: true)

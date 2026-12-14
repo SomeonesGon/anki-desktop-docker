@@ -115,6 +115,8 @@ volumes:
 | `PGID` | `1000` | Group ID for file permissions |
 | `TZ` | `UTC` | Timezone |
 | `ANKI_SYNC_SERVER` | - | Custom Anki sync server URL (e.g., `http://192.168.1.100:8080`) |
+| `CUSTOM_USER` | `abc` | User name for the optional web password |
+| `PASSWORD` | - | Set a password to protect the web UI with basic auth. No password when unset |
 | `CUSTOM_PORT` | `3000` | HTTP port |
 | `CUSTOM_HTTPS_PORT` | `3001` | HTTPS port |
 | `ANKICONNECT_ENABLED` | `true` | Auto-install and configure AnkiConnect |
@@ -128,8 +130,8 @@ volumes:
 
 | Port | Description |
 |------|-------------|
-| `3000` | HTTP web interface |
-| `3001` | HTTPS web interface |
+| `3000` | HTTP web interface (optional basic auth with `PASSWORD`) |
+| `3001` | HTTPS web interface (optional basic auth with `PASSWORD`) |
 | `8765` | AnkiConnect API |
 | `7275` | Anki Beacon webhook (default; expose only if your receiver is on the host) |
 | `5050` | Local Audio Server for Yomichan/Yomitan |
@@ -156,6 +158,40 @@ build:
   args:
     ANKI_VERSION: "26.09.4"
 ```
+
+## Optional Password Protection
+
+The web UI on ports 3000 and 3001 has no password by default. To protect it, set `CUSTOM_USER` and `PASSWORD`:
+
+```yaml
+environment:
+  - CUSTOM_USER=admin
+  - PASSWORD=change-me
+```
+
+Or with `docker run`:
+
+```bash
+docker run -d \
+  --name anki-desktop \
+  -p 3000:3000 \
+  -p 8765:8765 \
+  -p 5050:5050 \
+  -e CUSTOM_USER=admin \
+  -e PASSWORD=change-me \
+  -v anki_data:/config \
+  --security-opt seccomp=unconfined \
+  --shm-size=1gb \
+  ghcr.io/someonesgon/anki-desktop-docker:latest
+```
+
+The browser asks for the user name and password before it shows Anki. Without `PASSWORD`, the page opens with no login.
+
+Notes:
+
+- The password only guards ports 3000 and 3001. AnkiConnect (`8765`), Anki Beacon (`7275`) and the Local Audio server (`5050`) stay open. Use a firewall or bind them to `127.0.0.1` if you need them closed.
+- The password does not stop Anki from starting. Anki still starts on boot inside the container.
+- If a browser saved the old login, reload the page or clear the saved password for the site.
 
 ## Custom Sync Server
 
