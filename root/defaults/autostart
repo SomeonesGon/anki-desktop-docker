@@ -8,6 +8,10 @@ export QTWEBENGINE_DISABLE_SANDBOX=1
 export QT_QPA_PLATFORM=xcb
 export QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox --disable-gpu --disable-software-rasterizer"
 
+# Route audio to the container's PulseAudio so Anki/mpv playback reaches the browser
+export PULSE_RUNTIME_PATH=/defaults
+export PULSE_SERVER=unix:/defaults/native
+
 # Configure Anki data directories
 ADDONS_DIR="/config/.local/share/Anki2/addons21"
 mkdir -p /config/.local/share/Anki2/backups

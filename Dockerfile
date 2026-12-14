@@ -59,6 +59,7 @@ RUN \
         libgtk-3-0 \
         libatomic1 \
         libasound2 \
+        mpv \
         libpango-1.0-0 \
         libpangocairo-1.0-0 \
         libatk1.0-0 \
