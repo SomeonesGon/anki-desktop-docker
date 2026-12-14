@@ -271,14 +271,14 @@ environment:
 
 ### Local Audio Server for Yomichan
 
-[Local Audio Server for Yomichan](https://github.com/yomidevs/local-audio-yomichan) is **auto-installed** and configured to bind to `0.0.0.0:5050` so it works with Docker port mapping (`-p 5050:5050`) while still returning `http://127.0.0.1:5050/...` URLs to Yomitan/Yomichan on your host browser.
+[Local Audio Server for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) is **auto-installed** and configured to bind to `0.0.0.0:5050` so it works with Docker port mapping (`-p 5050:5050`). Returned audio URLs follow the host the client used, so `http://127.0.0.1:5050/...` is used in a local browser and the container's address is used for remote/tailnet access.
 
 When upgrading from an older image, the add-on is added into your existing `/config` volume on startup without modifying your profiles, decks, or other add-ons. Any custom keys in `config.json` (such as `sources`) are preserved while `port` stays synced to `LOCALAUDIO_PORT`.
 
 #### Setup
 
 1. **Expose port `5050`** in your `docker run` command or `docker-compose.yml` (`-p 5050:5050`).
-2. **Download your audio collections** (e.g., `nhk16_files`, `shinmeikai8_files`, `forvo_files`, `jpod_files`, `jpod_alternate_files`, `ozk5_files`, and optionally `jmdict_forms.json`) following the [yomidevs/local-audio-yomichan](https://github.com/yomidevs/local-audio-yomichan#installation) instructions.
+2. **Download your audio collections** (e.g., `nhk16_files`, `shinmeikai8_files`, `forvo_files`, `jpod_files`, `jpod_alternate_files`, `ozk5_files`, and optionally `jmdict_forms.json`) following the [local-audio-yomichan-remote](https://github.com/SomeonesGon/local-audio-yomichan-remote#installation) instructions.
 3. **Place the extracted folders/files** inside your persistent `/config` volume under:
    ```
    anki_data/.local/share/Anki2/addons21/local-audio-yomichan/user_files/
@@ -302,6 +302,10 @@ When upgrading from an older image, the add-on is added into your existing `/con
    - Add a **Custom URL (JSON)** source with URL:
      ```
      http://localhost:5050/?term={term}&reading={reading}
+     ```
+   - For Yomitan running on another device (e.g. over Tailscale), use the container's address instead of `localhost`:
+     ```
+     http://<container-host-or-ip>:5050/?term={term}&reading={reading}
      ```
 
 #### Testing & Customization
@@ -337,4 +341,4 @@ MIT License - see [LICENSE](LICENSE)
 - [KasmVNC](https://kasmweb.com/kasmvnc) - High-performance VNC
 - [AnkiConnect Extended](https://github.com/JSchoreels/anki-connect) - Anki API addon by JSchoreels (addon code 1635024181)
 - [Anki Beacon](https://github.com/bpwhelan/AnkiBeacon) - Webhook event emitter by bpwhelan
-- [Local Audio for Yomichan](https://github.com/yomidevs/local-audio-yomichan) - Local audio server addon by yomidevs
+- [Local Audio for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) - Local audio server addon (fork with remote access support)
