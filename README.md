@@ -335,6 +335,6 @@ MIT License - see [LICENSE](LICENSE)
 - [Anki](https://apps.ankiweb.net/) - Powerful, intelligent flashcards
 - [LinuxServer.io](https://www.linuxserver.io/) - KasmVNC base image
 - [KasmVNC](https://kasmweb.com/kasmvnc) - High-performance VNC
-- [AnkiConnect](https://github.com/FooSoft/anki-connect) - Anki API addon by FooSoft
+- [AnkiConnect Extended](https://github.com/JSchoreels/anki-connect) - Anki API addon by JSchoreels (addon code 1635024181)
 - [Anki Beacon](https://github.com/bpwhelan/AnkiBeacon) - Webhook event emitter by bpwhelan
 - [Local Audio for Yomichan](https://github.com/yomidevs/local-audio-yomichan) - Local audio server addon by yomidevs

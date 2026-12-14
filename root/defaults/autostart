@@ -24,16 +24,21 @@ EOF
 fi
 
 # ---------------------------------------------------------------------------
-# AnkiConnect (addon 2055492159)
+# AnkiConnect Extended (addon 1635024181)
 # ---------------------------------------------------------------------------
 if [ "${ANKICONNECT_ENABLED:-true}" = "true" ]; then
-    ANKICONNECT_DIR="$ADDONS_DIR/2055492159"
+    ANKICONNECT_DIR="$ADDONS_DIR/1635024181"
+    # Migrate away from the old FooSoft AnkiConnect addon (2055492159)
+    if [ -d "$ADDONS_DIR/2055492159" ]; then
+        echo "[INFO] Removing legacy AnkiConnect addon (2055492159)..."
+        rm -rf "$ADDONS_DIR/2055492159"
+    fi
     # Auto-install from staging if not yet present in persistent storage
     if [ ! -d "$ANKICONNECT_DIR" ]; then
-        echo "[INFO] Installing AnkiConnect from staging..."
+        echo "[INFO] Installing AnkiConnect Extended from staging..."
         mkdir -p "$ANKICONNECT_DIR"
-        cp -a /opt/anki-addons-staging/2055492159/. "$ANKICONNECT_DIR/"
-        echo "[INFO] AnkiConnect installed."
+        cp -a /opt/anki-addons-staging/1635024181/. "$ANKICONNECT_DIR/"
+        echo "[INFO] AnkiConnect Extended installed."
     fi
     # Always write config so bind address / CORS settings are correct
     cat > "$ANKICONNECT_DIR/config.json" <<EOF
@@ -46,7 +51,7 @@ if [ "${ANKICONNECT_ENABLED:-true}" = "true" ]; then
     "webCorsOriginList": ["*"]
 }
 EOF
-    echo "[INFO] AnkiConnect configured to listen on 0.0.0.0:${ANKICONNECT_PORT:-8765}"
+    echo "[INFO] AnkiConnect Extended configured to listen on 0.0.0.0:${ANKICONNECT_PORT:-8765}"
 fi
 
 # ---------------------------------------------------------------------------

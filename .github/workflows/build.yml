@@ -14,12 +14,12 @@ on:
   workflow_dispatch:
     inputs:
       anki_version:
-        description: 'Anki version to build (e.g. 26.09.4)'
+        description: 'Anki version to build (use "latest" to track JSchoreels/anki latest)'
         required: false
-        default: '26.09.4'
+        default: 'latest'
 
 env:
-  ANKI_VERSION: ${{ github.event.inputs.anki_version || '26.09.4' }}
+  ANKI_VERSION: ${{ github.event.inputs.anki_version || 'latest' }}
 
 jobs:
   build:

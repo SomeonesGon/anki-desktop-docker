@@ -4,7 +4,7 @@
 FROM ghcr.io/linuxserver/baseimage-kasmvnc:debianbookworm
 
 # Build arguments
-ARG ANKI_VERSION="26.09.4"
+ARG ANKI_VERSION="latest"
 ARG BUILD_DATE
 ARG VERSION
 
@@ -69,24 +69,32 @@ RUN \
         unzip \
         curl \
         ca-certificates \
+        python3 \
         xdg-utils \
         # Fonts
         fonts-liberation \
         fonts-noto \
         fonts-noto-color-emoji \
     && \
-    echo "**** download and install Anki ${ANKI_VERSION} ****" && \
+    echo "**** resolve Anki version (latest if not pinned) ****" && \
+    if [ -z "${ANKI_VERSION}" ] || [ "${ANKI_VERSION}" = "latest" ]; then \
+        ANKI_VERSION=$(curl -fsSL https://api.github.com/repos/JSchoreels/anki/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])"); \
+    fi && \
+    echo "Using Anki version: ${ANKI_VERSION}" && \
+    echo "**** download and install Anki ${ANKI_VERSION} from JSchoreels/anki ****" && \
     mkdir -p /opt/anki && \
+    ARCH=$(uname -m) && \
+    ENCTAG=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1],safe=''))" "${ANKI_VERSION}") && \
     curl -fLo /tmp/anki.tar.zst \
-        "https://github.com/ankitects/anki/releases/download/${ANKI_VERSION}/anki-${ANKI_VERSION}-linux-$(uname -m | sed 's/aarch64/aarch64/;s/x86_64/x86_64/').tar.zst" && \
+        "https://github.com/JSchoreels/anki/releases/download/${ENCTAG}/anki-${ANKI_VERSION}-linux-${ARCH}.tar.zst" && \
     tar --use-compress-program=unzstd -xf /tmp/anki.tar.zst -C /opt/anki --strip-components=1 && \
     chmod +x /opt/anki/anki && \
-    echo "**** download AnkiConnect addon to staging ****" && \
-    mkdir -p /opt/anki-addons-staging/2055492159 && \
+    echo "**** download AnkiConnect Extended addon (1635024181) to staging ****" && \
+    mkdir -p /opt/anki-addons-staging/1635024181 && \
     curl -fLo /tmp/anki-connect.tar.gz \
-        "https://github.com/FooSoft/anki-connect/archive/refs/heads/master.tar.gz" && \
+        "https://github.com/JSchoreels/anki-connect/archive/refs/heads/main.tar.gz" && \
     tar -xzf /tmp/anki-connect.tar.gz -C /tmp && \
-    cp -a /tmp/anki-connect-master/plugin/. /opt/anki-addons-staging/2055492159/ && \
+    cp -a /tmp/anki-connect-main/plugin/. /opt/anki-addons-staging/1635024181/ && \
     echo "**** download Anki Beacon addon to staging ****" && \
     mkdir -p /opt/anki-addons-staging/1577021707 && \
     curl -fLo /tmp/anki-beacon.ankiaddon \
@@ -98,8 +106,8 @@ RUN \
         "https://github.com/yomidevs/local-audio-yomichan/archive/refs/heads/master.tar.gz" && \
     tar -xzf /tmp/local-audio.tar.gz -C /tmp && \
     cp -a /tmp/local-audio-yomichan-master/plugin/. /opt/anki-addons-staging/local-audio-yomichan/ && \
-    sed -i 's/ThreadingHTTPServer((HOSTNAME, port)/ThreadingHTTPServer(("0.0.0.0", port)/' /opt/anki-addons-staging/local-audio-yomichan/server.py && \
-    grep -q 'ThreadingHTTPServer(("0.0.0.0", port)' /opt/anki-addons-staging/local-audio-yomichan/server.py && \
+    sed -i "s/ThreadingHTTPServer((HOSTNAME, port)/ThreadingHTTPServer(('0.0.0.0', port)/" /opt/anki-addons-staging/local-audio-yomichan/server.py && \
+    grep -q "ThreadingHTTPServer(('0.0.0.0', port)" /opt/anki-addons-staging/local-audio-yomichan/server.py && \
     echo "**** cleanup ****" && \
     rm -rf /tmp/anki* /tmp/local-audio* && \
     apt-get remove -y zstd unzip && \
