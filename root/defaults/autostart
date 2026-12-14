@@ -108,12 +108,20 @@ fi
 # ---------------------------------------------------------------------------
 if [ "${LOCALAUDIO_ENABLED:-true}" = "true" ]; then
     LOCALAUDIO_DIR="$ADDONS_DIR/local-audio-yomichan"
-    # Auto-install from staging if not yet present in persistent storage
+    LOCALAUDIO_STAGING="/opt/anki-addons-staging/local-audio-yomichan"
     if [ ! -d "$LOCALAUDIO_DIR" ]; then
         echo "[INFO] Installing Local Audio for Yomichan from staging..."
         mkdir -p "$LOCALAUDIO_DIR"
-        cp -a /opt/anki-addons-staging/local-audio-yomichan/. "$LOCALAUDIO_DIR/"
+        cp -a "$LOCALAUDIO_STAGING/." "$LOCALAUDIO_DIR/"
         echo "[INFO] Local Audio for Yomichan installed."
+    else
+        # Refresh addon code so existing installs get updates, but keep user_files and config.json
+        echo "[INFO] Updating Local Audio for Yomichan code from staging..."
+        cp -f "$LOCALAUDIO_STAGING"/*.py "$LOCALAUDIO_STAGING"/*.md \
+            "$LOCALAUDIO_STAGING"/manifest.json "$LOCALAUDIO_STAGING"/version.txt \
+            "$LOCALAUDIO_STAGING"/default_config.json "$LOCALAUDIO_DIR"/ 2>/dev/null || true
+        rm -rf "$LOCALAUDIO_DIR/source"
+        cp -a "$LOCALAUDIO_STAGING/source" "$LOCALAUDIO_DIR/source"
     fi
     LOCALAUDIO_PORT="${LOCALAUDIO_PORT:-5050}"
     python3 - "$LOCALAUDIO_DIR/config.json" "$LOCALAUDIO_PORT" <<'EOF'
