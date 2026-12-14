@@ -2,7 +2,7 @@
 
 [![Build and Push](https://github.com/SomeonesGon/anki-desktop-docker/actions/workflows/build.yml/badge.svg)](https://github.com/SomeonesGon/anki-desktop-docker/actions/workflows/build.yml)
 
-> Forked from [chrislongros/anki-desktop-docker](https://github.com/chrislongros/anki-desktop-docker), updated for Anki 26.x with auto-installed AnkiConnect, Anki Beacon, and Local Audio for Yomichan.
+> Forked from [chrislongros/anki-desktop-docker](https://github.com/chrislongros/anki-desktop-docker), updated for Anki 26.x. This fork uses the [JSchoreels/anki](https://github.com/JSchoreels/anki) build, AnkiConnect Extended, Anki Beacon, and a fork of Local Audio for Yomichan with remote access support. See [Added and Swapped Technologies](#added-and-swapped-technologies).
 
 High-performance browser-accessible Anki Desktop using [LinuxServer's KasmVNC](https://github.com/linuxserver/docker-baseimage-kasmvnc) for optimal streaming performance.
 
@@ -23,6 +23,26 @@ High-performance browser-accessible Anki Desktop using [LinuxServer's KasmVNC](h
 - 🔒 **Secure** - Optional HTTPS support on port 3001
 - 💾 **Persistent Data** - Volume mount preserves all Anki data
 - ❤️ **Healthcheck** - Built-in container health monitoring
+
+## Added and Swapped Technologies
+
+This fork is based on [chrislongros/anki-desktop-docker](https://github.com/chrislongros/anki-desktop-docker). These parts differ from the upstream project:
+
+| Area | Upstream | This fork |
+|------|----------|-----------|
+| Anki build | Anki from [ankitects/anki](https://github.com/ankitects/anki) | Anki from the [JSchoreels/anki](https://github.com/JSchoreels/anki) fork. `latest` resolves the newest fork release at build time. |
+| AnkiConnect addon | FooSoft AnkiConnect (addon `2055492159`) | [AnkiConnect Extended](https://github.com/JSchoreels/anki-connect) (addon `1635024181`) from the JSchoreels fork. The old addon is removed on start. |
+| Anki Beacon addon | Not included | [Anki Beacon](https://github.com/bpwhelan/AnkiBeacon) (addon `1577021707`) by bpwhelan |
+| Local audio addon | Not included | [Local Audio for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) (addon `local-audio-yomichan`), a fork of `yomidevs/local-audio-yomichan` with remote access support. The image pulls the fork's `master` branch. |
+| Audio playback | Anki audio goes to no sound device | `mpv` is installed and PulseAudio is routed with `PULSE_RUNTIME_PATH=/defaults` and `PULSE_SERVER=unix:/defaults/native`, so Anki and mpv playback reaches the browser. |
+| Bundle unpacking | Not needed | `zstd` and `unzstd` unpack the Anki `.tar.zst` release. |
+
+Behavior that this fork adds:
+
+- AnkiConnect listens on `0.0.0.0` with CORS `*`, so remote clients can use it.
+- Anki Beacon writes a config file when `ANKIBEACON_URL` is set.
+- The Local Audio server binds to `0.0.0.0` and builds audio URLs from the request `Host` header.
+- On every start, the Local Audio addon code is refreshed from the image when it differs, and `user_files` and `config.json` are kept.
 
 ## Comparison with Other Projects
 
@@ -363,6 +383,7 @@ MIT License - see [LICENSE](LICENSE)
 - [Anki](https://apps.ankiweb.net/) - Powerful, intelligent flashcards
 - [LinuxServer.io](https://www.linuxserver.io/) - KasmVNC base image
 - [KasmVNC](https://kasmweb.com/kasmvnc) - High-performance VNC
-- [AnkiConnect Extended](https://github.com/JSchoreels/anki-connect) - Anki API addon by JSchoreels (addon code 1635024181)
+- [JSchoreels/anki](https://github.com/JSchoreels/anki) - Anki build used by this fork
+- [AnkiConnect Extended](https://github.com/JSchoreels/anki-connect) - Anki API addon by JSchoreels (fork of FooSoft/anki-connect, addon code 1635024181)
 - [Anki Beacon](https://github.com/bpwhelan/AnkiBeacon) - Webhook event emitter by bpwhelan
 - [Local Audio for Yomichan](https://github.com/SomeonesGon/local-audio-yomichan-remote) - Local audio server addon (fork with remote access support)
