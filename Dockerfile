@@ -104,11 +104,9 @@ RUN \
     echo "**** download Local Audio for Yomichan addon to staging ****" && \
     mkdir -p /opt/anki-addons-staging/local-audio-yomichan && \
     curl -fLo /tmp/local-audio.tar.gz \
-        "https://github.com/yomidevs/local-audio-yomichan/archive/refs/heads/master.tar.gz" && \
+        "https://github.com/SomeonesGon/local-audio-yomichan-remote/archive/refs/heads/master.tar.gz" && \
     tar -xzf /tmp/local-audio.tar.gz -C /tmp && \
-    cp -a /tmp/local-audio-yomichan-master/plugin/. /opt/anki-addons-staging/local-audio-yomichan/ && \
-    sed -i "s/ThreadingHTTPServer((HOSTNAME, port)/ThreadingHTTPServer(('0.0.0.0', port)/" /opt/anki-addons-staging/local-audio-yomichan/server.py && \
-    grep -q "ThreadingHTTPServer(('0.0.0.0', port)" /opt/anki-addons-staging/local-audio-yomichan/server.py && \
+    cp -a /tmp/local-audio-yomichan-remote-master/plugin/. /opt/anki-addons-staging/local-audio-yomichan/ && \
     echo "**** cleanup ****" && \
     rm -rf /tmp/anki* /tmp/local-audio* && \
     apt-get remove -y zstd unzip && \
