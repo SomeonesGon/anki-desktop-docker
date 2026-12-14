@@ -115,13 +115,15 @@ if [ "${LOCALAUDIO_ENABLED:-true}" = "true" ]; then
         cp -a "$LOCALAUDIO_STAGING/." "$LOCALAUDIO_DIR/"
         echo "[INFO] Local Audio for Yomichan installed."
     else
-        # Refresh addon code so existing installs get updates, but keep user_files and config.json
-        echo "[INFO] Updating Local Audio for Yomichan code from staging..."
-        cp -f "$LOCALAUDIO_STAGING"/*.py "$LOCALAUDIO_STAGING"/*.md \
-            "$LOCALAUDIO_STAGING"/manifest.json "$LOCALAUDIO_STAGING"/version.txt \
-            "$LOCALAUDIO_STAGING"/default_config.json "$LOCALAUDIO_DIR"/ 2>/dev/null || true
-        rm -rf "$LOCALAUDIO_DIR/source"
-        cp -a "$LOCALAUDIO_STAGING/source" "$LOCALAUDIO_DIR/source"
+        # Refresh addon code when staging differs, but keep user_files
+        if diff -r -q --exclude=user_files --exclude=config.json \
+            "$LOCALAUDIO_STAGING" "$LOCALAUDIO_DIR" >/dev/null 2>&1; then
+            echo "[INFO] Local Audio for Yomichan is up to date."
+        else
+            echo "[INFO] Updating Local Audio for Yomichan code from staging..."
+            cp -rf "$LOCALAUDIO_STAGING/." "$LOCALAUDIO_DIR/"/
+            echo "[INFO] Local Audio for Yomichan updated."
+        fi
     fi
     LOCALAUDIO_PORT="${LOCALAUDIO_PORT:-5050}"
     python3 - "$LOCALAUDIO_DIR/config.json" "$LOCALAUDIO_PORT" <<'EOF'
